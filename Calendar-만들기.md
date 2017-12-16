@@ -495,4 +495,154 @@ public class Prompt {
 	}
 }
 ```
+# 더 정교한 달력 찍기
+* 프로그램 완성도 높이기
+* 복잡한 프로그램 구현 방법 고민해 보기
+## 요구사항
+* 월을 입력받는다.
+* 1일의 요일을 입력받는다.
+* 출력한다.
+* 입력 및 출력예시
+```
+년도를 입력하세요.
+YEAR> 2017
+달을 입력하세요.
+MONTH> 3
+첫번째 요일을 입력하세요. (SU, MO, WE, TH, FR, SA)
+WEEKDAY> WE
 
+    <<2017년  3월>>
+ SU MO TU WE TH FR SA
+---------------------
+           1  2  3  4
+  5  6  7  8  9 10 11
+  ...
+```
+## 힌트 및 검색 키워드
+* 어떤 방식으로 구현해야 할지 생각이 필요하다.
+* 최대한 검색을 하지 말고 직접 구현해 보도록 하자.
+* 검색 힌트: 달력 구현하기
+## 정답
+* calendar class
+```
+public class Calendar2 {
+	private static final int[] MAX_DAYS = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
+	private static final int[] LEAP_MAX_DAYS = { 31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
+
+	public boolean isLeapYear(int year) {
+		if (year % 4 == 0 && (year % 100 != 0 || year % 400 == 0))
+			return true;
+		else
+			return false;
+		// boolean은 일단 false 리턴해주자.
+	}
+
+	public int getMaxDaysOfMonth(int year, int month) {
+		if (isLeapYear(year)) {
+			return LEAP_MAX_DAYS[month - 1];
+		} else {
+			return MAX_DAYS[month - 1];
+		}
+	}
+
+	public void printCalendar(int year, int month, int weekday) {
+		System.out.printf("    <<%4d년%3d월>>\n", year, month);
+		// %3d 는 3칸을 차지한다.
+		System.out.println(" SU MO TU WE TH FR SA");
+		System.out.println("--------------------");
+
+		// print black space
+		for (int i = 0; i < weekday; i++) {
+			System.out.print("   ");
+		}
+
+		int maxDay = getMaxDaysOfMonth(year, month);
+		int count = 7 - weekday;
+		int delim = (count < 7) ? count : 0;
+		/* 이거랑 똑같은 거다.
+		 * if (count <7){
+		  delim = count;
+		  }else{
+		  delim = 0;
+		  } 
+		 */
+		// print first line
+		for (int i = 1; i <= count; i++) {
+			System.out.printf("%3d", i);
+		}
+		System.out.println();
+		// print from second line to last
+		count++;
+		for (int i = count; i <= maxDay; i++) {
+			System.out.printf("%3d", i);
+			if (i % 7 == delim)
+				System.out.println();
+		}
+		System.out.println();
+		System.out.println();
+	}
+
+}
+```
+* Prompt class
+```
+import java.util.Scanner;
+
+public class Prompt {
+	/**
+	 * 
+	 * @param week 요일명
+	 * @return 0~6 (0 = sunday, 6= saturday)
+	 */
+
+public int parseDay(String week) {
+	if (week.equals("su"))
+		return 0;
+	else if(week.equals("mo"))	return 1;
+	else if(week.equals("tu"))	return 2;
+	else if(week.equals("we"))	return 3;
+	else if(week.equals("th"))	return 4;
+	else if(week.equals("fr"))	return 5;
+	else if(week.equals("sa"))	return 6;
+	else
+		return 0;
+}
+	public void runPrompt() {
+		Scanner scanner = new Scanner(System.in);
+		Calendar2 cal = new Calendar2();
+
+		int month = 1;
+		int year = 2017;
+		int weekday = 0;
+
+		while (true) {
+			System.out.println("년도를 입력하세요. (exit : -1)");
+			System.out.print("YEAR> ");
+			year = scanner.nextInt();
+			if (year == -1)
+				break;
+			System.out.println("달을 입력하세요.");
+			System.out.print("MONTH> ");
+			month = scanner.nextInt();
+			System.out.println("첫쨋날의 요일을 입력하세요(su, mo, tu, we, th, fr, sa.");
+			String str_weekday = scanner.next();
+			weekday = parseDay(str_weekday);
+			
+			if (month > 12 || month < 1) {
+				System.out.println("잘못된 입력입니다.");
+				continue;
+			}
+			cal.printCalendar(year, month, weekday);
+
+		}
+		System.out.println("bye~");
+		scanner.close();
+	}
+
+	public static void main(String[] args) {
+		Prompt p = new Prompt();
+		p.runPrompt();
+
+	}
+}
+```
