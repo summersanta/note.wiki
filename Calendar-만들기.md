@@ -681,8 +681,6 @@ Bye
 ## 정답
 * Calendar 2
 ```
-package honux.calendar;
-
 public class Calendar2 {
 	private static final int[] MAX_DAYS = { 0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
 	private static final int[] LEAP_MAX_DAYS = {0, 31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
@@ -742,7 +740,7 @@ public class Calendar2 {
 		// 기준 날짜에 요일을 얻어내자. 예를들어 1970년 1월 1일 (컴퓨터 달력 1970년 1월 1일부터 시작함)
 		int syear = 1970;
 	
-		final int STANDARD_WEEKDAY = 3;
+		final int STANDARD_WEEKDAY = 4;
 		// 1970/Jan/1st = Thursday
 
 		int count = 0;
@@ -758,7 +756,7 @@ public class Calendar2 {
 			count += delta;
 		}
 		
-		count += day ;
+		count += day -1 ;
 		
 		int weekday = (count + STANDARD_WEEKDAY) % 7 ;
 		return weekday;
@@ -774,7 +772,6 @@ public class Calendar2 {
 		System.out.println(c.getWeekday(1974, 1, 1) == 1);
 	}
 }
-
 ```
 * Prompt
 ```
