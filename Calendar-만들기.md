@@ -681,6 +681,161 @@ Bye
 ## 정답
 * Calendar 2
 ```
+package honux.calendar;
 
+public class Calendar2 {
+	private static final int[] MAX_DAYS = { 0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
+	private static final int[] LEAP_MAX_DAYS = {0, 31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
+
+	public boolean isLeapYear(int year) {
+		if (year % 4 == 0 && (year % 100 != 0 || year % 400 == 0))
+			return true;
+		else
+			return false;
+		// boolean은 일단 false 리턴해주자.
+	}
+
+	public int getMaxDaysOfMonth(int year, int month) {
+		if (isLeapYear(year)) {
+			return LEAP_MAX_DAYS[month];
+		} else {
+			return MAX_DAYS[month];
+		}
+	}
+
+	public void printCalendar(int year, int month) {
+		System.out.printf("    <<%d년 %3d월>>\n", year, month);
+		// %3d 는 3칸을 차지한다.
+		System.out.println(" SU MO TU WE TH FR SA");
+		System.out.println("--------------------");
+		// get weekday automatically 검색해보라..
+
+		int weekday = getWeekday(year, month, 1);
+		// print black space
+		for (int i = 0; i < weekday; i++) {
+			System.out.print("   ");
+		}
+
+		int maxDay = getMaxDaysOfMonth(year, month);
+		int count = 7 - weekday;
+		int delim = (count < 7) ? count : 0;
+		/*
+		 * 이거랑 똑같은 거다. if (count <7){ delim = count; }else{ delim = 0; }
+		 */
+		// print first line
+		for (int i = 1; i <= count; i++) {
+			System.out.printf("%3d", i);
+		}
+		System.out.println();
+		// print from second line to last
+		count++;
+		for (int i = count; i <= maxDay; i++) {
+			System.out.printf("%3d", i);
+			if (i % 7 == delim)
+				System.out.println();
+		}
+		System.out.println();
+		System.out.println();
+	}
+
+	private int getWeekday(int year, int month, int day) {
+		// 기준 날짜에 요일을 얻어내자. 예를들어 1970년 1월 1일 (컴퓨터 달력 1970년 1월 1일부터 시작함)
+		int syear = 1970;
+	
+		final int STANDARD_WEEKDAY = 3;
+		// 1970/Jan/1st = Thursday
+
+		int count = 0;
+
+		for (int i = syear; i < year; i++) {
+			int delta = isLeapYear(i) ? 366 : 365;
+			count += delta;
+		}
+
+		//System.out.println(count);
+		for (int i = 1; i < month; i++) {
+			int delta = getMaxDaysOfMonth(year, i);
+			count += delta;
+		}
+		
+		count += day ;
+		
+		int weekday = (count + STANDARD_WEEKDAY) % 7 ;
+		return weekday;
+	}
+
+	// simple test code here
+	public static void main(String[]args) {
+		Calendar2 c = new Calendar2();
+		System.out.println(c.getWeekday(1970, 1, 1) == 3);
+		System.out.println(c.getWeekday(1971, 1, 1) == 4);
+		System.out.println(c.getWeekday(1972, 1, 1) == 5);
+		System.out.println(c.getWeekday(1973, 1, 1) == 0);
+		System.out.println(c.getWeekday(1974, 1, 1) == 1);
+	}
+}
+
+```
+* Prompt
+```
+package honux.calendar;
+
+import java.util.Scanner;
+
+public class Prompt {
+	/**
+	 * 
+	 * @param week 요일명
+	 * @return 0~6 (0 = sunday, 6= saturday)
+	 */
+
+public int parseDay(String week) {
+	if (week.equals("su"))
+		return 0;
+	else if(week.equals("mo"))	return 1;
+	else if(week.equals("tu"))	return 2;
+	else if(week.equals("we"))	return 3;
+	else if(week.equals("th"))	return 4;
+	else if(week.equals("fr"))	return 5;
+	else if(week.equals("sa"))	return 6;
+	else
+		return 0;
+}
+	public void runPrompt() {
+		Scanner scanner = new Scanner(System.in);
+		Calendar2 cal = new Calendar2();
+
+		int month = 1;
+		int year = 2017;
+
+		while (true) {
+			System.out.println("년도를 입력하세요. (exit : -1)");
+			System.out.print("YEAR> ");
+			year = scanner.nextInt();
+			if (year == -1)
+				break;
+			System.out.println("달을 입력하세요.");
+			System.out.print("MONTH> ");
+			month = scanner.nextInt();
+			
+			if (month > 12 || month < 1) {
+				System.out.println("잘못된 입력입니다.");
+				continue;
+			}
+			cal.printCalendar(year, month);
+
+		}
+		System.out.println("bye~");
+		scanner.close();
+	}
+
+	public static void main(String[] args) {
+		// 셀 실행
+		Prompt p = new Prompt();
+		p.runPrompt();
+
+	}
+}
+```
 
 
